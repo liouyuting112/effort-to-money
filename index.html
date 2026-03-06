@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>努力換算成錢 💰 | 你的辛苦值得更多雞排</title>
+    <style>
+        :root {
+            --green: #2ECC71;
+            --dark: #121212;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: var(--dark);
+            color: #FFF;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 450px;
+            background: #1E1E1E;
+            border: 2px solid var(--green);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 0 20px rgba(46, 204, 113, 0.3);
+        }
+
+        h1 {
+            font-size: 26px;
+            color: var(--green);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .bingo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .box {
+            background: #2A2A2A;
+            border: 1.5px solid #444;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+
+        .box.selected {
+            background: var(--green);
+            border-color: #FFF;
+            color: #000;
+            font-weight: bold;
+            transform: scale(1.02);
+        }
+
+        .box span {
+            font-size: 11px;
+            color: #888;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .box.selected span {
+            color: #222;
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            background: var(--green);
+            border: none;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 18px;
+            cursor: pointer;
+            color: #000;
+        }
+
+        #resultView {
+            display: none;
+            text-align: center;
+        }
+
+        .total-money {
+            font-size: 60px;
+            font-weight: 900;
+            color: var(--green);
+            margin: 20px 0;
+            font-family: monospace;
+        }
+
+        .analysis {
+            background: rgba(46, 204, 113, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: left;
+            margin-top: 20px;
+            border: 1px dashed var(--green);
+        }
+
+        .chicken {
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card" id="inputView">
+        <h1>💰 職涯價值精估計</h1>
+        <p style="text-align: center; font-size: 13px; opacity: 0.6;">勾選你今天忍受的職場磨難：</p>
+        <div class="bingo-grid" id="grid"></div>
+        <button onclick="calculateValue()">立刻變現我的今日努力</button>
+    </div>
+
+    <div class="card" id="resultView">
+        <h1>你的今日市值是...</h1>
+        <div class="total-money" id="total">$ 0</div>
+        <div class="chicken" id="chickenCount">🍗 等於 0 塊雞排</div>
+        <div class="analysis" id="analysis"></div>
+        <button onclick="shareResult()" style="margin-top: 20px">📣 把這張欠條傳給老闆</button>
+        <button onclick="location.reload()"
+            style="background: transparent; border: 2px solid var(--green); color: var(--green); margin-top: 10px;">🔄
+            重新計價</button>
+    </div>
+
+    <script>
+        const inventory = [
+            { t: "忍住沒對主管潑水", p: 50000, desc: "情緒控管精神損失費" },
+            { t: "開了一個小時廢會", p: 3000, desc: "時間浪費損害賠償" },
+            { t: "帶薪拉屎超過30分鐘", p: 1500, desc: "職場自我補貼利潤" },
+            { t: "假裝很忙其實在放空", p: 800, desc: "靈魂出竅管理費" },
+            { t: "聽同事抱怨前任故事", p: 2000, desc: "心理輔導鐘點費" },
+            { t: "沒被路邊的車撞飛", p: 100, desc: "活著的基本低薪" },
+            { t: "修改老闆臨時改的PPT", p: 10000, desc: "改稿精神損害費" },
+            { t: "想了一整天午餐要吃啥", p: -50, desc: "注意力漂移罰款" }
+        ];
+
+        let selected = new Set();
+        const grid = document.getElementById('grid');
+
+        inventory.sort(() => 0.5 - Math.random()).forEach((item, i) => {
+            const div = document.createElement('div');
+            div.className = 'box';
+            div.innerHTML = `${item.t} <span>NT$ ${item.p}</span>`;
+            div.onclick = () => {
+                if (selected.has(i)) { selected.delete(i); div.classList.remove('selected'); }
+                else { selected.add(i); div.classList.add('selected'); }
+            };
+            grid.appendChild(div);
+        });
+
+        const quotes = [
+            "你今天根本不是在上班，你是在拯救這個公司！你現在的身價足以買下一間雞排攤。快去外面深呼吸，告訴自己：『我是最貴的那個！』",
+            "雖然你今天覺得自己很廢，但根據我的計算，你的情緒勞動價值高得嚇人。老闆付你的薪水連塞牙縫都不夠。建議直接在他桌上放一張這張報告。",
+            "你是一個默默行善的英雄。雖然你的存款沒變，但你的靈魂已經在這一刻富有了一萬倍。今晚去買最好吃的那家雞排，不要問價格！",
+            "小心！你今天的努力已經快要破表了。如果不現在就放空休息，你的人生可能會因為過度有價值而當機。請保持怠工，維持系統平衡。"
+        ];
+
+        function calculateValue() {
+            if (selected.size === 0) { alert('你今天明明連呼吸都懶，還是回去睡覺吧！'); return; }
+            let total = 0; selected.forEach(idx => total += inventory[idx].p);
+
+            document.getElementById('inputView').style.display = 'none';
+            document.getElementById('resultView').style.display = 'block';
+
+            document.getElementById('total').textContent = `$ ${total.toLocaleString()}`;
+            document.getElementById('chickenCount').textContent = `🍗 等於 ${Math.floor(total / 95)} 塊雞排 (加辣)`;
+            document.getElementById('analysis').innerHTML = `<b>報告摘要：</b><br>${quotes[Math.floor(Math.random() * quotes.length)]}<br><br><i>系統警告：本計算不含特休與年終，僅供自我感覺良好。</i>`;
+
+            window._shareData = { total, chicken: Math.floor(total / 95) };
+        }
+
+        function shareResult() {
+            const d = window._shareData;
+            const text = `💰 【職涯價值精估計】今日結算報表：\n我今天的努力市值高達：$ ${d.total.toLocaleString()}\n相當於 ${d.chicken} 塊厚切雞排！\n\n👉 看看你值幾個便當：https://liouyuting112.github.io/effort-to-money/`;
+            navigator.clipboard.writeText(text).then(() => alert('報表已下載到剪貼簿（偽），快去貼給老闆看！'));
+        }
+    </script>
+</body>
+
+</html>
